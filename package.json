@@ -1,0 +1,23 @@
+{
+  "name": "todo-list-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ToDo List — сучасний веб-застосунок із власним backend на Node.js та збереженням завдань у SQLite",
+  "main": "server.js",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test test/"
+  },
+  "keywords": [
+    "todo",
+    "nodejs",
+    "sqlite",
+    "rest-api"
+  ],
+  "license": "MIT"
+}

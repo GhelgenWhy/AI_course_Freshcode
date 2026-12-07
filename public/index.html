@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="uk" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <meta
+      name="description"
+      content="ToDo List — сучасний список завдань із backend на Node.js та збереженням у SQLite."
+    />
+    <title>Мої завдання · ToDo List</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237c8cff'/%3E%3Cstop offset='0.55' stop-color='%23a78bfa'/%3E%3Cstop offset='1' stop-color='%2338e8d0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Cpath d='M9 16.5l4.6 4.6L23 11.8' fill='none' stroke='%23091020' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <!-- Декоративний фон -->
+    <div class="aurora" aria-hidden="true">
+      <span class="aurora__blob aurora__blob--1"></span>
+      <span class="aurora__blob aurora__blob--2"></span>
+      <span class="aurora__blob aurora__blob--3"></span>
+      <span class="aurora__grid"></span>
+    </div>
+
+    <!-- Іконки -->
+    <svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="icon-check" viewBox="0 0 24 24">
+        <path d="M4.5 12.5l5 5 10-11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+      </symbol>
+      <symbol id="icon-plus" viewBox="0 0 24 24">
+        <path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+      </symbol>
+      <symbol id="icon-trash" viewBox="0 0 24 24">
+        <path d="M4 7h16M9.5 7V5.2c0-.7.5-1.2 1.2-1.2h2.6c.7 0 1.2.5 1.2 1.2V7M6.5 7l.9 12.1c.05.8.7 1.4 1.5 1.4h6.2c.8 0 1.45-.6 1.5-1.4L17.5 7M10.5 11v6M13.5 11v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+      </symbol>
+      <symbol id="icon-sun" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.9" />
+        <path d="M12 2.6v2.2M12 19.2v2.2M4.4 4.4l1.6 1.6M18 18l1.6 1.6M2.6 12h2.2M19.2 12h2.2M4.4 19.6L6 18M18 6l1.6-1.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+      </symbol>
+      <symbol id="icon-moon" viewBox="0 0 24 24">
+        <path d="M20 14.2A8.2 8.2 0 019.8 4a8.4 8.4 0 100 16.6 8.4 8.4 0 0010.2-6.4z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+      </symbol>
+      <symbol id="icon-inbox" viewBox="0 0 24 24">
+        <path d="M3.5 13.5l2.4-7A2 2 0 017.8 5h8.4a2 2 0 011.9 1.4l2.4 7v4.2a2 2 0 01-2 2H5.5a2 2 0 01-2-2v-4.1z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+        <path d="M3.6 13.6h4.2l1.1 2.3h6.2l1.1-2.3h4.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+      </symbol>
+      <symbol id="icon-spark" viewBox="0 0 24 24">
+        <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+        <path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2z" fill="currentColor" opacity=".7" />
+      </symbol>
+      <symbol id="icon-database" viewBox="0 0 24 24">
+        <ellipse cx="12" cy="6" rx="7.5" ry="3" fill="none" stroke="currentColor" stroke-width="1.7" />
+        <path d="M4.5 6v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6M4.5 12v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+      </symbol>
+    </svg>
+
+    <main class="shell">
+      <header class="app-header">
+        <div class="brand">
+          <div class="brand__mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><use href="#icon-check" /></svg>
+          </div>
+          <div class="brand__text">
+            <h1 class="brand__title">Мої <span class="gradient-text">завдання</span></h1>
+            <p class="brand__subtitle" id="today">Завантаження…</p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="icon-btn"
+          id="theme-toggle"
+          aria-label="Перемкнути тему"
+          title="Перемкнути тему"
+        >
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-moon" /></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-sun" /></svg>
+        </button>
+      </header>
+
+      <section class="panel" aria-labelledby="list-heading">
+        <h2 id="list-heading" class="sr-only">Список завдань</h2>
+
+        <!-- Прогрес -->
+        <div class="progress">
+          <div class="progress__head">
+            <span class="progress__label" id="progress-label">Ще немає завдань</span>
+            <span class="progress__percent" id="progress-percent">0%</span>
+          </div>
+          <div
+            class="progress__track"
+            role="progressbar"
+            aria-labelledby="progress-label"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+            id="progress-track"
+          >
+            <span class="progress__fill" id="progress-fill"></span>
+          </div>
+        </div>
+
+        <!-- Додавання завдання -->
+        <form class="composer" id="composer" autocomplete="off" novalidate>
+          <label class="sr-only" for="new-todo">Нове завдання</label>
+          <svg class="composer__icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-spark" /></svg>
+          <input
+            id="new-todo"
+            name="title"
+            class="composer__input"
+            type="text"
+            placeholder="Що потрібно зробити?"
+            maxlength="200"
+            enterkeyhint="done"
+            autocomplete="off"
+          />
+          <button type="submit" class="btn btn--primary" id="submit-btn">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-plus" /></svg>
+            <span class="btn__label">Додати</span>
+          </button>
+        </form>
+
+        <!-- Фільтри -->
+        <div class="toolbar">
+          <div class="filters" id="filters" role="group" aria-label="Фільтр завдань">
+            <button type="button" class="filters__btn is-active" data-filter="all" aria-pressed="true">
+              Усі <span class="filters__count" data-count="all">0</span>
+            </button>
+            <button type="button" class="filters__btn" data-filter="active" aria-pressed="false">
+              Активні <span class="filters__count" data-count="active">0</span>
+            </button>
+            <button type="button" class="filters__btn" data-filter="completed" aria-pressed="false">
+              Виконані <span class="filters__count" data-count="completed">0</span>
+            </button>
+          </div>
+
+          <button type="button" class="btn btn--ghost" id="clear-completed" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-trash" /></svg>
+            <span>Очистити виконані</span>
+          </button>
+        </div>
+
+        <!-- Повідомлення про помилку -->
+        <div class="alert" id="alert" role="alert" hidden>
+          <span id="alert-text">Сервер недоступний</span>
+          <button type="button" class="alert__retry" id="alert-retry">Спробувати ще раз</button>
+        </div>
+
+        <!-- Список -->
+        <ul class="todo-list" id="todo-list" aria-live="polite"></ul>
+
+        <!-- Порожній стан -->
+        <div class="empty" id="empty" hidden>
+          <svg class="empty__icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-inbox" /></svg>
+          <p class="empty__title" id="empty-title">Список порожній</p>
+          <p class="empty__text" id="empty-text">Додайте перше завдання — і воно збережеться на сервері.</p>
+        </div>
+
+        <p class="hint" id="hint" hidden>
+          Порада: двічі клікніть назву завдання, щоб змінити її.
+        </p>
+      </section>
+
+      <footer class="app-footer">
+        <span class="status" id="server-status">
+          <span class="status__dot" id="status-dot"></span>
+          <span id="status-text">З’єднання із сервером…</span>
+        </span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-note">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-database" /></svg>
+          Зберігання: SQLite на сервері
+        </span>
+      </footer>
+    </main>
+
+    <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+    <script src="/app.js" defer></script>
+  </body>
+</html>
